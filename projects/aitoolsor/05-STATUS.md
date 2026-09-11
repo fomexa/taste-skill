@@ -16,6 +16,19 @@
 
 **Addressable volume now covered by live tools: 260,500/mo.**
 
+### Content depth (revised 2026-09-11)
+
+The first pass shipped at 600–700 words per page, which was not competitive. All four tool pages were rebuilt against the depth standard in `04-TOOL-BUILD-SPEC.md`:
+
+| Page | Words | Reference tables | Added |
+|---|---|---|---|
+| `/tools/qr-code-generator/` | ~1,170 | 4 | ISO/IEC 18004 capacity table, print-size math, failure-diagnosis matrix, WiFi QR format spec |
+| `/tools/jpg-to-pdf/` | ~1,320 | 5 | dpi/pixel reference for 5 page sizes, compression expectations, HEIC browser matrix, troubleshooting |
+| `/tools/gpa-calculator/` | ~1,240 | 4 | Full grade conversion table, 5 weighting schemes, UC/NCAA/Common App recalculation rules, credit conventions |
+| `/tools/age-calculator/` | ~1,190 | 3 | Method comparison, month-end edge cases, leap-day convention, age-reckoning systems |
+
+All four also now carry a reciprocal `Related tools` block, and `/tools/` was expanded from a link list into a capability comparison plus a client-side rationale section.
+
 ## Site configuration done
 
 - Permalinks → `/%category%/%postname%/` (enables `/learn/…`, `/how-to/…`, `/ai/…` silos)

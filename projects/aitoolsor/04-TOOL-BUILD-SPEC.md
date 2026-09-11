@@ -93,3 +93,47 @@ Note the stored JS contains literal `\"` sequences (valid but redundant escaping
 
 ### 3. Rate limiting
 The host throttles WPVibe requests and returns `429` under sustained calls. Pace bulk publishing; do not fire more than a few writes back to back.
+
+---
+
+## Content depth standard (added after the first pass shipped too thin)
+
+The first version of these four pages ran 600–700 words of generic prose. That is not competitive. A tool page beats an incumbent on **two axes at once** — tool capability and reference value — and the second is where a small site can actually win, because Adobe and Indeed do not bother.
+
+### The rule
+
+> Every tool page must contain at least one **reference table a professional would bookmark**, and at least one section that resolves a question the top-ranking pages leave unanswered.
+
+Word count is an output, not a target. The four rebuilt pages landed at 1,100–1,300 words because that is what the tables and the edge cases needed.
+
+### The five depth sections that work for a tool page
+
+| Section | What it contains | Why it earns the ranking |
+|---|---|---|
+| **1. Capability/spec table** | The hard numbers governing the format: capacity limits, resolution requirements, unit conversions | This is the query behind the query. People searching for a converter also need to know what size to export |
+| **2. Decision table** | Which setting to pick for which real situation | Converts a tool into advice; captures long-tail modifier queries directly |
+| **3. Edge-case table** | Where the naive implementation is wrong, with worked examples | Pure information gain. Competitors describe the happy path only |
+| **4. Troubleshooting table** | Symptom → cause → fix | Captures "why is X not working" searches, which are high-volume and almost unserved |
+| **5. Platform/compatibility matrix** | Browser, OS or institution differences | Highly specific, near-zero competition, genuinely useful |
+
+### What was actually added, as a worked reference
+
+| Page | Reference table | Information-gain section |
+|---|---|---|
+| `/tools/qr-code-generator/` | ISO/IEC 18004 capacity by error-correction level; scan-distance → printed-size → pixels | The WiFi QR string format, its escaping rules, and why iOS and Android behave differently |
+| `/tools/jpg-to-pdf/` | Pixel dimensions for A4/Letter/A5/A3/4×6 at 150, 300, 600 dpi | Why a 12 MP phone photo clears 300 dpi A4 but a 150 dpi scan cannot; HEIC decode matrix |
+| `/tools/gpa-calculator/` | Full letter→point table; five weighting schemes compared | How UC, NCAA and the Common App each recalculate the number — the transcript GPA is often not the one used |
+| `/tools/age-calculator/` | Month-end arithmetic edge cases with worked results | Why two calculators disagree by a day, and the leap-day convention that decides eligibility |
+
+### Sourcing rule
+
+Every number in a reference table must be verifiable. The QR capacities come from ISO/IEC 18004; the UC and NCAA rules were checked against current published requirements. **Do not estimate a spec figure and present it as fact** — either verify it or state the range and say it varies. The dpi tables are arithmetic and can be derived.
+
+### What depth is NOT
+
+- Not restating the tool's UI in prose
+- Not "In today's digital world…" preamble
+- Not an FAQ padded to ten questions with three duplicates
+- Not a history of the file format nobody asked for
+
+If a section would not survive the question *"would a competent user actually use this?"*, cut it.
