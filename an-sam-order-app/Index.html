@@ -1,0 +1,1192 @@
+<title>An Sâm · Sổ đơn hàng</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: mobile-first app shell. Sticky header, one column (max 720px), fixed bottom tab bar; the "Lưu đơn" bar floats above the tabs. */
+:root {
+  --brand: #1c4587;
+  --brand-2: #4a86e8;
+  --success: #0f9d58;
+  --hl: #ffe5a0;
+  --hl-fg: #4a3500;
+  --hl-line: #e3bd55;
+  --line: #b7b7b7;
+  --line-soft: #dde3ee;
+  --bg: #f2f5fa;
+  --surface: #ffffff;
+  --surface-2: #eaf0fb;
+  --fg: #15203a;
+  --muted: #5a6680;
+  --accent-text: #1c4587;
+  --btn: #1c4587;
+  --btn-fg: #ffffff;
+  --bar: #4a86e8;
+  --bar-2: #1c4587;
+  --ok-soft: #e2f3e9;
+  --ok-fg: #0b7a45;
+  --warn-soft: #fff0d2;
+  --warn-fg: #8a4f00;
+  --danger: #c5221f;
+  --danger-soft: #fde7e6;
+  --shadow: 0 1px 2px rgba(20, 40, 80, .06), 0 4px 14px rgba(20, 40, 80, .06);
+  --font: "Google Sans", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 14px;
+  --r-sm: 10px;
+  --tab-h: 64px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand: #8db4ff; --brand-2: #5b8ff0; --success: #3ccf86; --hl: #4d3f12; --hl-fg: #ffe7a8; --hl-line: #8a6d1f;
+    --line: #56607a; --line-soft: #2a3449; --bg: #0e1422; --surface: #172033; --surface-2: #1d2a44; --fg: #e8edf7;
+    --muted: #9aa6bf; --accent-text: #9dbcff; --btn: #3b6fd8; --btn-fg: #ffffff; --bar: #5b8ff0; --bar-2: #9dbcff;
+    --ok-soft: #12352a; --ok-fg: #6fe0a6; --warn-soft: #3a2c0c; --warn-fg: #ffcf73; --danger: #ff8a80; --danger-soft: #3d1a1a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --brand: #8db4ff; --brand-2: #5b8ff0; --success: #3ccf86; --hl: #4d3f12; --hl-fg: #ffe7a8; --hl-line: #8a6d1f;
+  --line: #56607a; --line-soft: #2a3449; --bg: #0e1422; --surface: #172033; --surface-2: #1d2a44; --fg: #e8edf7;
+  --muted: #9aa6bf; --accent-text: #9dbcff; --btn: #3b6fd8; --btn-fg: #ffffff; --bar: #5b8ff0; --bar-2: #9dbcff;
+  --ok-soft: #12352a; --ok-fg: #6fe0a6; --warn-soft: #3a2c0c; --warn-fg: #ffcf73; --danger: #ff8a80; --danger-soft: #3d1a1a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 96px);
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Header */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line-soft); }
+.top .wrap { display: flex; align-items: center; gap: 12px; padding-block: 10px; }
+.logo { width: 38px; height: 38px; border-radius: 11px; background: var(--btn); display: grid; place-items: center; flex: none; }
+.brand { min-width: 0; flex: 1; }
+.brand b { display: block; font-size: 17px; letter-spacing: -.01em; }
+.brand small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; }
+.dot.ok { background: var(--success); } .dot.err { background: var(--danger); } .dot.demo { background: #e3a008; }
+.icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-soft); background: var(--surface); display: grid; place-items: center; }
+.icon-btn svg { width: 20px; height: 20px; }
+.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.demo-note { background: var(--warn-soft); color: var(--warn-fg); font-size: 14px; }
+.demo-note .wrap { padding-block: 8px; }
+
+main .wrap { padding-block: 16px; display: grid; gap: 16px; }
+.view { display: grid; gap: 16px; }
+
+/* Cards & sections */
+.card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); display: grid; gap: 12px; min-width: 0; }
+.step { display: flex; align-items: center; gap: 10px; }
+.step i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); color: var(--accent-text); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+.step h2 { margin: 0; font-size: 18px; font-weight: 700; text-wrap: balance; }
+.step .aside { margin-left: auto; color: var(--muted); font-size: 14px; }
+.label { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: .02em; }
+.field { display: grid; gap: 6px; }
+.input { width: 100%; min-height: 52px; border: 1.5px solid var(--line); border-radius: var(--r-sm); background: var(--surface); padding: 12px 14px; font-size: 17px; }
+.input:focus { border-color: var(--brand-2); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-2) 25%, transparent); }
+textarea.input { min-height: 72px; resize: vertical; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 460px) { .row2 { grid-template-columns: 1fr; } }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips.scroll::-webkit-scrollbar { display: none; }
+.chip { min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line-soft); background: var(--surface); font-size: 15px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.chip.on { background: var(--hl); border-color: var(--hl-line); color: var(--hl-fg); font-weight: 600; }
+.chip.solid.on { background: var(--btn); border-color: var(--btn); color: var(--btn-fg); }
+.chip small { color: inherit; opacity: .7; font-size: 12px; }
+
+.known { display: flex; gap: 10px; align-items: center; background: var(--ok-soft); color: var(--ok-fg); border-radius: var(--r-sm); padding: 10px 12px; font-size: 14px; }
+.known svg { flex: none; }
+details.more > summary { cursor: pointer; color: var(--accent-text); font-weight: 600; font-size: 15px; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+"; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-weight: 700; }
+details.more[open] > summary::before { content: "–"; }
+details.more > div { display: grid; gap: 10px; padding-top: 6px; }
+
+/* Product tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.tile { position: relative; text-align: left; border: 1.5px solid var(--line-soft); background: var(--surface); border-radius: var(--r); padding: 12px; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; transition: transform .08s ease; }
+.tile:active { transform: scale(.97); }
+.tile b { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.tile span { font-size: 14px; color: var(--muted); }
+.tile.on { background: var(--hl); border-color: var(--hl-line); color: var(--hl-fg); }
+.tile.on span { color: var(--hl-fg); opacity: .8; }
+.tile .badge { position: absolute; top: -8px; right: -6px; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 15px; background: var(--btn); color: var(--btn-fg); font-weight: 700; display: grid; place-items: center; font-size: 15px; box-shadow: var(--shadow); }
+.tile.add { border-style: dashed; color: var(--accent-text); align-items: flex-start; justify-content: center; }
+
+/* Cart */
+.cart { display: grid; gap: 10px; }
+.line { border: 1px solid var(--line-soft); border-radius: var(--r-sm); padding: 12px; display: grid; gap: 8px; }
+.line-top { display: flex; align-items: center; gap: 10px; }
+.line-top b { flex: 1; min-width: 0; font-weight: 600; }
+.line-top b small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+.stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; flex: none; }
+.stepper button { width: 44px; height: 44px; border: 0; background: var(--surface-2); font-size: 22px; font-weight: 600; color: var(--accent-text); }
+.stepper output { min-width: 40px; text-align: center; font-weight: 700; font-size: 17px; }
+.line-bot { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.money-in { width: 150px; min-height: 44px; text-align: right; font-weight: 700; font-size: 17px; padding: 8px 10px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); color: var(--accent-text); }
+.link { background: none; border: 0; padding: 4px 0; color: var(--accent-text); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.empty { color: var(--muted); text-align: center; padding: 18px 8px; font-size: 15px; border: 1.5px dashed var(--line-soft); border-radius: var(--r-sm); }
+
+/* Payment */
+.pay { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 520px) { .pay { grid-template-columns: 1fr 1fr; } }
+.pay button { min-height: 72px; border-radius: var(--r); border: 1.5px solid var(--line-soft); background: var(--surface); display: grid; place-items: center; gap: 4px; padding: 10px 6px; font-weight: 600; font-size: 15px; }
+.pay button svg { width: 26px; height: 26px; color: var(--accent-text); }
+.pay button.on { background: var(--hl); border-color: var(--hl-line); color: var(--hl-fg); }
+.pay button.on svg { color: var(--hl-fg); }
+
+/* Save bar */
+.savebar { position: fixed; left: 0; right: 0; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); z-index: 15; background: var(--surface); border-top: 1px solid var(--line-soft); box-shadow: 0 -6px 18px rgba(20, 40, 80, .08); }
+.savebar .wrap { display: flex; align-items: center; gap: 12px; padding-block: 10px; }
+.savebar .sum { flex: 1; min-width: 0; }
+.savebar .sum b { display: block; font-size: 22px; letter-spacing: -.01em; }
+.savebar .sum small { color: var(--muted); font-size: 13px; }
+.btn { min-height: 52px; padding: 0 22px; border-radius: 14px; border: 0; background: var(--btn); color: var(--btn-fg); font-weight: 700; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: var(--surface-2); color: var(--accent-text); }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.ok { background: var(--success); color: #fff; }
+.btn.block { width: 100%; }
+
+/* Tab bar */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 16; background: var(--surface); border-top: 1px solid var(--line-soft); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabs .wrap { display: grid; grid-template-columns: repeat(3, 1fr); height: var(--tab-h); }
+.tabs button { border: 0; background: none; display: grid; place-items: center; align-content: center; gap: 2px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.tabs button svg { width: 24px; height: 24px; }
+.tabs button.on { color: var(--accent-text); }
+.tabs button.on svg { background: var(--surface-2); border-radius: 999px; padding: 2px 14px; width: 56px; height: 28px; }
+
+/* Stats */
+.range-info { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+.hero-kpi { display: grid; gap: 4px; }
+.hero-kpi .v { font-size: clamp(30px, 8vw, 42px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 999px; width: fit-content; }
+.delta.up { background: var(--ok-soft); color: var(--ok-fg); }
+.delta.down { background: var(--danger-soft); color: var(--danger); }
+.delta.flat { background: var(--surface-2); color: var(--muted); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 640px) { .kpis { grid-template-columns: 1fr 1fr; } }
+.kpi { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+.kpi .k { font-size: 13px; color: var(--muted); font-weight: 500; }
+.kpi .v { font-size: 20px; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.kpi .s { font-size: 13px; color: var(--muted); }
+.kpi.warn .v { color: var(--warn-fg); }
+.chart { width: 100%; overflow: hidden; }
+.chart svg { display: block; }
+.chart .grid { stroke: var(--line-soft); stroke-width: 1; }
+.chart .axis { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.chart .rev { fill: var(--bar); opacity: .45; }
+.chart .pro { fill: var(--bar-2); }
+.chart .bar { cursor: pointer; }
+.chart .bar.sel .rev { opacity: .8; }
+.chart .hit { fill: transparent; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.bar-caption { font-size: 14px; background: var(--surface-2); border-radius: var(--r-sm); padding: 8px 12px; }
+.rank { display: grid; gap: 10px; }
+.rank-row { display: grid; gap: 4px; }
+.rank-row .t { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+.rank-row .t span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-row .t small { color: var(--muted); }
+.meter { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--bar); border-radius: 4px; }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.split div { border-radius: var(--r-sm); background: var(--surface-2); padding: 10px 12px; display: grid; }
+.split small { color: var(--muted); font-size: 13px; }
+.split b { font-size: 16px; }
+
+/* Orders */
+.day-head { font-size: 14px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; padding: 4px 2px 0; }
+.order { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; box-shadow: var(--shadow); }
+.order .o1 { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.order .o1 b { font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order .o1 strong { font-size: 16px; white-space: nowrap; }
+.order .o2 { display: flex; justify-content: space-between; gap: 10px; align-items: center; color: var(--muted); font-size: 14px; }
+.order .o2 span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pill.paid { background: var(--ok-soft); color: var(--ok-fg); }
+.pill.debt { background: var(--warn-soft); color: var(--warn-fg); }
+.pill.gift { background: var(--surface-2); color: var(--accent-text); }
+.list { display: grid; gap: 10px; }
+
+/* Bottom sheet */
+.sheet-bg { position: fixed; inset: 0; z-index: 40; background: rgba(10, 18, 35, .45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto; background: var(--surface); border-radius: 20px 20px 0 0; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; animation: up .18s ease-out; }
+@keyframes up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+.grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 0; }
+.sheet h3 { margin: 0; font-size: 20px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.items { width: 100%; border-collapse: collapse; font-size: 15px; }
+.items td { padding: 8px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.items td:last-child { text-align: right; white-space: nowrap; }
+.items small { color: var(--muted); }
+.actions { display: grid; gap: 10px; }
+.confirm { background: var(--danger-soft); border-radius: var(--r-sm); padding: 12px; display: grid; gap: 10px; color: var(--danger); font-weight: 600; }
+
+/* Overlays */
+.done-bg { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; padding: 24px; }
+.done { text-align: center; display: grid; gap: 14px; justify-items: center; max-width: 380px; }
+.done .check { width: 92px; height: 92px; border-radius: 50%; background: var(--success); display: grid; place-items: center; animation: pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes pop { from { transform: scale(.4); } to { transform: none; } }
+.done h2 { margin: 0; font-size: 24px; text-wrap: balance; }
+.done p { margin: 0; color: var(--muted); }
+.done .btns { display: grid; gap: 10px; width: 100%; }
+.pin-bg { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: grid; place-items: center; padding: 24px; }
+.pin { display: grid; gap: 18px; justify-items: center; width: min(320px, 100%); }
+.pin h2 { margin: 0; font-size: 22px; }
+.pin-dots { display: flex; gap: 14px; }
+.pin-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--brand-2); }
+.pin-dots i.f { background: var(--brand-2); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+.pad button { height: 64px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--surface); font-size: 24px; font-weight: 600; }
+.pin .err { color: var(--danger); min-height: 1.4em; font-weight: 600; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 92px); z-index: 70; background: var(--fg); color: var(--bg); padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 500; max-width: calc(100% - 32px); box-shadow: var(--shadow); }
+.loading { color: var(--muted); text-align: center; padding: 40px 0; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1.6 2-1.6 4 0 6 1.6-2 1.6-4 0-6Z" fill="#ffe5a0" stroke="#ffe5a0"/><path d="M12 9v4"/><path d="M12 13c-2.5 0-4 1.6-4 3.6 0 1.4.6 2.6 1.4 3.4M12 13c2.5 0 4 1.6 4 3.6 0 1.4-.6 2.6-1.4 3.4M12 13v8"/></svg>
+    </div>
+    <div class="brand">
+      <b>An Sâm Korea</b>
+      <small><i class="dot" id="syncDot"></i><span id="syncText">Đang tải…</span></small>
+    </div>
+    <button class="icon-btn" id="refreshBtn" type="button" aria-label="Tải lại dữ liệu" title="Tải lại dữ liệu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+    </button>
+  </div>
+</header>
+<div class="demo-note" id="demoNote" hidden><div class="wrap">Bản dùng thử với dữ liệu mẫu. Đơn bạn nhập ở đây không ghi vào Google Sheet và sẽ mất khi tải lại trang.</div></div>
+
+<main>
+  <div class="wrap">
+
+    <!-- ============ ĐƠN MỚI ============ -->
+    <section class="view" id="view-new" aria-label="Nhập đơn mới">
+      <div class="card">
+        <div class="step"><i>1</i><h2>Khách hàng</h2></div>
+        <div class="field">
+          <label class="label" for="custName">Tên khách</label>
+          <input class="input" id="custName" autocomplete="off" placeholder="Gõ tên, ví dụ: Cô Lan">
+        </div>
+        <div class="chips" id="custSuggest"></div>
+        <div id="custKnown"></div>
+        <div class="field">
+          <span class="label">Quan hệ</span>
+          <div class="chips" id="relChips"></div>
+        </div>
+        <details class="more" id="custMore">
+          <summary>Số điện thoại, địa chỉ</summary>
+          <div>
+            <div class="row2">
+              <div class="field"><label class="label" for="custPhone">Số điện thoại</label><input class="input" id="custPhone" inputmode="tel" autocomplete="off"></div>
+              <div class="field"><label class="label" for="custRelOther">Quan hệ khác</label><input class="input" id="custRelOther" placeholder="VD: Bạn bác Nhài" autocomplete="off"></div>
+            </div>
+            <div class="field"><label class="label" for="custAddr">Địa chỉ</label><input class="input" id="custAddr" autocomplete="off"></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="step"><i>2</i><h2>Chọn sản phẩm</h2><span class="aside">Bấm để thêm</span></div>
+        <input class="input" id="prodSearch" type="search" placeholder="Tìm sản phẩm…" autocomplete="off" hidden>
+        <div class="tiles" id="tiles"></div>
+        <div class="card" id="newProd" hidden style="box-shadow:none;background:var(--surface-2)">
+          <b>Sản phẩm mới</b>
+          <div class="field"><label class="label" for="npName">Tên sản phẩm</label><input class="input" id="npName" autocomplete="off"></div>
+          <div class="field"><span class="label">Đơn vị</span><div class="chips" id="npUnits"></div></div>
+          <div class="row2">
+            <div class="field"><label class="label" for="npList">Giá niêm yết (đ)</label><input class="input num" id="npList" inputmode="numeric" data-money autocomplete="off"></div>
+            <div class="field"><label class="label" for="npCost">Giá nhập 1 đơn vị (đ)</label><input class="input num" id="npCost" inputmode="numeric" data-money autocomplete="off"></div>
+          </div>
+          <div class="row2">
+            <button class="btn ghost" type="button" data-act="np-cancel">Huỷ</button>
+            <button class="btn" type="button" data-act="np-add">Thêm vào đơn</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step"><i>3</i><h2>Giỏ hàng</h2><span class="aside" id="cartCount"></span></div>
+        <div class="field">
+          <span class="label">Giảm giá</span>
+          <div class="chips" id="discChips"></div>
+        </div>
+        <div class="cart" id="cart"></div>
+      </div>
+
+      <div class="card">
+        <div class="step"><i>4</i><h2>Thanh toán</h2></div>
+        <div class="pay" id="payBtns">
+          <button type="button" data-pay="bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>Chuyển khoản</button>
+          <button type="button" data-pay="cash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>Tiền mặt</button>
+          <button type="button" data-pay="debt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Chưa trả</button>
+          <button type="button" data-pay="gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19v-1a1 1 0 0 0-1-1h-17a1 1 0 0 0-1 1Z"/><path d="M12 7v13"/><path d="M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1"/></svg>Biếu tặng</button>
+        </div>
+        <div class="field">
+          <span class="label">Ngày bán</span>
+          <div class="chips" id="dateChips">
+            <button class="chip" type="button" data-day="0">Hôm nay</button>
+            <button class="chip" type="button" data-day="-1">Hôm qua</button>
+            <input class="input" id="orderDate" type="date" style="width:auto;min-height:40px;padding:6px 10px;font-size:15px" aria-label="Chọn ngày khác">
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="orderNote">Ghi chú</label>
+          <textarea class="input" id="orderNote" placeholder="VD: Khách mua nửa hộp, giao chiều mai"></textarea>
+        </div>
+        <details class="more">
+          <summary>Thông tin chăm sóc khách</summary>
+          <div>
+            <div class="row2">
+              <div class="field"><label class="label" for="forWhom">Mua cho ai</label><input class="input" id="forWhom" autocomplete="off" placeholder="VD: cho bản thân"></div>
+              <div class="field"><label class="label" for="purpose">Mục đích</label><input class="input" id="purpose" autocomplete="off" placeholder="VD: biếu bố mẹ"></div>
+            </div>
+            <div class="field"><label class="label" for="health">Vấn đề sức khoẻ đang gặp</label><input class="input" id="health" autocomplete="off"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ DOANH THU ============ -->
+    <section class="view" id="view-stats" aria-label="Thống kê doanh thu" hidden>
+      <div class="chips scroll" id="rangeChips">
+        <button class="chip solid" type="button" data-range="today">Hôm nay</button>
+        <button class="chip solid" type="button" data-range="7d">7 ngày qua</button>
+        <button class="chip solid" type="button" data-range="month">Tháng này</button>
+        <button class="chip solid" type="button" data-range="30d">30 ngày qua</button>
+        <button class="chip solid" type="button" data-range="lastmonth">Tháng trước</button>
+        <button class="chip solid" type="button" data-range="year">Năm nay</button>
+        <button class="chip solid" type="button" data-range="custom">Tuỳ chọn</button>
+      </div>
+      <div class="card" id="customRange" hidden>
+        <div class="row2">
+          <div class="field"><label class="label" for="fromDate">Từ ngày</label><input class="input" id="fromDate" type="date"></div>
+          <div class="field"><label class="label" for="toDate">Đến ngày</label><input class="input" id="toDate" type="date"></div>
+        </div>
+      </div>
+      <div id="statsBody"></div>
+    </section>
+
+    <!-- ============ ĐƠN HÀNG ============ -->
+    <section class="view" id="view-orders" aria-label="Danh sách đơn hàng" hidden>
+      <input class="input" id="orderSearch" type="search" placeholder="Tìm theo tên khách hoặc sản phẩm…" autocomplete="off">
+      <div class="chips" id="orderFilter">
+        <button class="chip on" type="button" data-of="all">Tất cả</button>
+        <button class="chip" type="button" data-of="debt">Chưa trả</button>
+        <button class="chip" type="button" data-of="gift">Biếu tặng</button>
+      </div>
+      <div class="list" id="orderList"></div>
+    </section>
+
+  </div>
+</main>
+
+<div class="savebar" id="saveBar">
+  <div class="wrap">
+    <div class="sum">
+      <b class="num" id="sumTotal">0đ</b>
+      <small id="sumSub">Nhập tên khách và chọn sản phẩm</small>
+    </div>
+    <button class="btn" id="saveBtn" type="button" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
+      Lưu đơn
+    </button>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Chuyển màn hình">
+  <div class="wrap">
+    <button type="button" data-tab="new" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Đơn mới</button>
+    <button type="button" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Doanh thu</button>
+    <button type="button" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>Đơn hàng</button>
+  </div>
+</nav>
+
+<div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Chi tiết đơn"></div></div>
+
+<div class="done-bg" id="doneBg" hidden>
+  <div class="done">
+    <div class="check"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
+    <h2 id="doneTitle">Đã lưu đơn</h2>
+    <p id="doneSub"></p>
+    <div class="btns">
+      <button class="btn block" type="button" data-act="done-new">Nhập đơn tiếp theo</button>
+      <button class="btn ghost block" type="button" data-act="done-stats">Xem doanh thu</button>
+    </div>
+  </div>
+</div>
+
+<div class="pin-bg" id="pinBg" hidden>
+  <div class="pin">
+    <div class="logo" aria-hidden="true" style="width:56px;height:56px;border-radius:16px">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <h2>Nhập mã để mở sổ</h2>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="err" id="pinErr"></div>
+    <div class="pad" id="pinPad"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Settings ---------- */
+  var DEFAULT_DISCOUNT = 10;            // % giảm giá mặc định (dữ liệu cũ đa số giảm 10%)
+  var DISCOUNTS = [0, 5, 10, 15, 20];
+  var DEFAULT_RELATIONS = ['Gia đình', 'Bạn mẹ', 'Hàng xóm', 'Khách mới'];
+  var UNITS = ['hộp', 'hộp bé', 'kg', 'gói', 'lọ', 'chai'];
+  var LIVE = typeof google !== 'undefined' && google.script && google.script.run;
+
+  /* ---------- Utils ---------- */
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var NF = new Intl.NumberFormat('vi-VN');
+  var fmt = function (n) { return NF.format(Math.round(n || 0)); };
+  var money = function (n) { return fmt(n) + 'đ'; };
+  var short = function (n) {
+    var a = Math.abs(n);
+    if (a >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',').replace(/,0$/, '') + ' tỷ';
+    if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',').replace(/,0$/, '') + 'tr';
+    if (a >= 1e3) return Math.round(n / 1e3) + 'k';
+    return String(Math.round(n));
+  };
+  var norm = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  var parseMoney = function (s) { return Number(String(s || '').replace(/[^\d]/g, '')) || 0; };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var parse = function (s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  var addDays = function (s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  var today = function () { return iso(new Date()); };
+  var daysBetween = function (a, b) { return Math.round((parse(b) - parse(a)) / 864e5) + 1; };
+  var WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  var dmy = function (s) { var p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+  var dm = function (s) { var p = s.split('-'); return p[2] + '/' + p[1]; };
+  var dayLabel = function (s) {
+    var t = today();
+    if (s === t) return 'Hôm nay · ' + dm(s);
+    if (s === addDays(t, -1)) return 'Hôm qua · ' + dm(s);
+    return WD[parse(s).getDay()] + ', ' + dmy(s);
+  };
+  var isGift = function (r) { var p = norm(r.paid); return p.indexOf('bieu') >= 0 || p.indexOf('tang') >= 0; };
+  var isDebt = function (r) { return !isGift(r) && /^(no|chua|ko|khong|cong no)\b/.test(norm(r.paid)); };
+  var methodOf = function (r) { var m = norm(r.method); if (/bank|ck|chuyen/.test(m)) return 'bank'; if (/cash|tien mat|^tm$/.test(m)) return 'cash'; return ''; };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+  };
+
+  /* ---------- State ---------- */
+  var S = {
+    rows: [], catalog: [], customers: new Map(), relations: DEFAULT_RELATIONS.slice(), extraProducts: [],
+    pin: store.get('ansam_pin') || '', tab: 'new', busy: false,
+    form: null, npUnit: 'hộp', prodQuery: '',
+    range: 'month', from: '', to: '', selBar: null,
+    of: 'all', oq: '', olimit: 40, detail: null, confirmDel: false
+  };
+  function newForm() {
+    return { name: '', relation: '', phone: '', address: '', date: today(), pay: 'bank', disc: DEFAULT_DISCOUNT, note: '', forWhom: '', health: '', purpose: '', items: [] };
+  }
+  S.form = newForm();
+
+  /* ---------- Backend ---------- */
+  function api(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      if (LIVE) {
+        var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+        runner[fn].apply(runner, [S.pin].concat(args));
+      } else {
+        setTimeout(function () { try { resolve(DEMO[fn].apply(null, args)); } catch (e) { reject(e); } }, 250);
+      }
+    });
+  }
+  var errMsg = function (e) { return (e && (e.message || e)) ? String(e.message || e).replace(/^Error:\s*/, '') : 'Có lỗi xảy ra'; };
+
+  /* ---------- Demo data (only when not running inside Apps Script) ---------- */
+  var DEMO = (function () {
+    var products = [
+      ['Nước hồng sâm – 20 gói', 'hộp', 450000, 245000, 10], ['Bổ gan', 'hộp', 890000, 483000, 6],
+      ['Nước hồng sâm – 60 gói', 'hộp', 1250000, 693500, 4], ['Tinh chất đông trùng hạ thảo', 'hộp', 2100000, 1393000, 3],
+      ['Lát tẩm mật ong', 'hộp', 1200000, 805000, 3], ['Pickleball', 'hộp', 690000, 455000, 3],
+      ['Xương khớp', 'hộp', 2350000, 1590000, 2], ['Đường huyết', 'hộp', 2350000, 1590000, 2],
+      ['Tinh dầu thông đỏ', 'hộp bé', 1975000, 1321250, 2], ['An Cung rồng vàng', 'hộp', 2650000, 1785000, 1],
+      ['Sâm tươi 10 củ/kg', 'kg', 1900000, 1400000, 1], ['Thiên sâm Baby', 'hộp', 1250000, 805000, 1]
+    ];
+    var people = [['Cô Lan', 'Bạn mẹ'], ['Chú Bình', 'Hàng xóm'], ['Chị Thu', 'Gia đình'], ['Anh Tuấn', 'Khách mới'], ['Bác Hoà', 'Gia đình'],
+      ['Cô Hạnh', 'Bạn mẹ'], ['Chú Phúc', 'Hàng xóm'], ['Chị Ngọc', 'Gia đình'], ['Anh Khoa', 'Khách mới'], ['Bác Tâm', 'Bạn mẹ'],
+      ['Cô Yến', 'Hàng xóm'], ['Chị Vy', 'Gia đình'], ['Anh Long', 'Bạn mẹ'], ['Bà Sáu', 'Hàng xóm']];
+    var seed = 20261203;
+    var rnd = function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    var pick = function (arr, wIdx) {
+      if (wIdx == null) return arr[Math.floor(rnd() * arr.length)];
+      var sum = arr.reduce(function (s, x) { return s + x[wIdx]; }, 0), v = rnd() * sum;
+      for (var i = 0; i < arr.length; i++) { v -= arr[i][wIdx]; if (v <= 0) return arr[i]; }
+      return arr[0];
+    };
+    var rows = [], id = 1, t = today();
+    for (var back = 80; back >= 0; back--) {
+      var date = addDays(t, -back), n = Math.floor(rnd() * 3.2);
+      if (back === 0) n = Math.max(n, 2);
+      for (var k = 0; k < n; k++) {
+        var p = pick(people), roll = rnd();
+        var paid = roll < 0.05 ? 'Biếu tặng' : roll < 0.13 ? 'No' : 'Yes';
+        var method = paid === 'Yes' ? (rnd() < 0.65 ? 'Bank' : 'Cash') : '';
+        var items = 1 + (rnd() < 0.3 ? 1 : 0);
+        for (var j = 0; j < items; j++) {
+          var pr = pick(products, 4), qty = rnd() < 0.2 ? 2 : 1, total = Math.round(pr[2] * qty * 0.9);
+          rows.push({ r: id++, date: date, name: p[0], relation: p[1], phone: '', address: '', product: pr[0], unit: pr[1], list: pr[2], qty: qty,
+            total: total, paid: paid, method: method, unitCost: pr[3], cost: pr[3] * qty, profit: total - pr[3] * qty, note: '', forWhom: '', health: '' });
+        }
+      }
+    }
+    var out = function () { return { ok: true, sheet: 'Dữ liệu mẫu', rows: rows.slice() }; };
+    return {
+      getData: out,
+      addOrder: function (o) {
+        o.items.forEach(function (it, i) {
+          var cost = it.unitCost * it.qty;
+          rows.push({ r: id++, date: o.date, name: o.customer.name, relation: o.customer.relation, phone: o.customer.phone, address: o.customer.address,
+            product: it.product, unit: it.unit, list: it.list, qty: it.qty, total: it.total,
+            paid: o.pay === 'gift' ? 'Biếu tặng' : o.pay === 'debt' ? 'No' : 'Yes', method: o.pay === 'bank' ? 'Bank' : o.pay === 'cash' ? 'Cash' : '',
+            unitCost: it.unitCost, cost: cost, profit: it.total - cost, note: i ? '' : o.note, forWhom: i ? '' : o.forWhom, health: i ? '' : o.health });
+        });
+        return out();
+      },
+      setPaid: function (refs, m) {
+        refs.forEach(function (ref) { rows.forEach(function (r) { if (r.r === ref.r) { r.paid = 'Yes'; r.method = m === 'cash' ? 'Cash' : 'Bank'; } }); });
+        return out();
+      },
+      deleteOrder: function (refs) {
+        var ids = refs.map(function (x) { return x.r; });
+        rows = rows.filter(function (r) { return ids.indexOf(r.r) < 0; });
+        return out();
+      }
+    };
+  })();
+
+  /* ---------- Data indexes ---------- */
+  function applyData(res) {
+    S.rows = (res && res.rows) || [];
+    var cat = new Map(), cus = new Map(), rel = new Map();
+    var sorted = S.rows.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.r - b.r; });
+    sorted.forEach(function (r) {
+      var k = norm(r.product) + '|' + norm(r.unit);
+      var c = cat.get(k);
+      if (!c) { c = { key: k, product: r.product, unit: r.unit || 'hộp', list: 0, unitCost: 0, count: 0 }; cat.set(k, c); }
+      if (r.list > 0) c.list = r.list;
+      var uc = r.unitCost || (r.qty ? r.cost / r.qty : 0);
+      if (uc > 0) c.unitCost = uc;
+      c.count++;
+      var nk = norm(r.name), u = cus.get(nk);
+      if (!u) { u = { name: r.name, relation: '', phone: '', address: '', dates: {}, spent: 0, last: '' }; cus.set(nk, u); }
+      u.name = r.name;
+      if (r.relation) u.relation = r.relation;
+      if (r.phone) u.phone = r.phone;
+      if (r.address) u.address = r.address;
+      u.dates[r.date] = 1;
+      if (!isGift(r)) u.spent += r.total;
+      u.last = r.date;
+      if (r.relation) rel.set(r.relation, (rel.get(r.relation) || 0) + 1);
+    });
+    S.extraProducts.forEach(function (p) { if (!cat.has(p.key)) cat.set(p.key, p); });
+    S.catalog = Array.from(cat.values()).sort(function (a, b) { return b.count - a.count || a.product.localeCompare(b.product, 'vi'); });
+    S.customers = cus;
+    var topRel = Array.from(rel.entries()).sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return x[0]; });
+    S.relations = DEFAULT_RELATIONS.concat(topRel.filter(function (x) { return DEFAULT_RELATIONS.indexOf(x) < 0; })).slice(0, 7);
+    renderAll();
+  }
+
+  function groupOrders(rows) {
+    var m = new Map();
+    rows.forEach(function (r) {
+      var k = r.date + '|' + norm(r.name), g = m.get(k);
+      if (!g) { g = { key: k, date: r.date, name: r.name, items: [], total: 0, profit: 0, cost: 0 }; m.set(k, g); }
+      g.items.push(r); g.total += r.total; g.profit += r.profit; g.cost += r.cost;
+    });
+    return Array.from(m.values()).map(function (g) {
+      g.gift = g.items.every(isGift);
+      g.debt = g.items.some(isDebt);
+      var ms = g.items.map(methodOf).filter(Boolean);
+      g.method = ms.indexOf('bank') >= 0 ? 'bank' : ms.indexOf('cash') >= 0 ? 'cash' : '';
+      g.first = g.items[0];
+      return g;
+    }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.first.r - a.first.r; });
+  }
+
+  /* ---------- Render: Đơn mới ---------- */
+  function lineAuto(it) { return Math.round(it.list * it.qty * (1 - S.form.disc / 100)); }
+  function lineTotal(it) { return it.manual ? it.total : lineAuto(it); }
+
+  function renderCustomer() {
+    var f = S.form, q = norm(f.name), list;
+    var all = Array.from(S.customers.values());
+    if (!q) list = all.sort(function (a, b) { return a.last < b.last ? 1 : -1; }).slice(0, 8);
+    else list = all.filter(function (c) { return norm(c.name).indexOf(q) >= 0 && norm(c.name) !== q; })
+      .sort(function (a, b) { return Object.keys(b.dates).length - Object.keys(a.dates).length; }).slice(0, 8);
+    $('#custSuggest').innerHTML = list.length
+      ? (q ? '' : '<span class="label" style="width:100%">Khách gần đây</span>') + list.map(function (c) {
+        return '<button class="chip" type="button" data-cust="' + esc(c.name) + '">' + esc(c.name) + (c.relation ? ' <small>' + esc(c.relation) + '</small>' : '') + '</button>';
+      }).join('')
+      : '';
+    var known = S.customers.get(q);
+    $('#custKnown').innerHTML = known
+      ? '<div class="known"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span><b>Khách quen</b> · đã mua ' +
+        Object.keys(known.dates).length + ' lần · lần cuối ' + dmy(known.last) + ' · tổng ' + money(known.spent) + '</span></div>'
+      : (q ? '<div class="known" style="background:var(--surface-2);color:var(--accent-text)"><span><b>Khách mới</b> · sẽ được lưu lại cho lần sau</span></div>' : '');
+    $('#relChips').innerHTML = S.relations.map(function (r) {
+      return '<button class="chip' + (f.relation === r ? ' on' : '') + '" type="button" data-rel="' + esc(r) + '">' + esc(r) + '</button>';
+    }).join('');
+  }
+
+  function pickCustomer(name) {
+    var f = S.form, c = S.customers.get(norm(name));
+    f.name = name;
+    $('#custName').value = name;
+    if (c) {
+      f.relation = c.relation || f.relation;
+      f.phone = c.phone || ''; f.address = c.address || '';
+      $('#custPhone').value = f.phone; $('#custAddr').value = f.address;
+      $('#custRelOther').value = S.relations.indexOf(f.relation) < 0 ? f.relation : '';
+    }
+    renderCustomer(); renderSummary();
+  }
+
+  function renderProducts() {
+    var q = norm(S.prodQuery);
+    $('#prodSearch').hidden = S.catalog.length <= 10;
+    var inCart = {};
+    S.form.items.forEach(function (it) { inCart[it.key] = it.qty; });
+    var list = S.catalog.filter(function (p) { return !q || norm(p.product).indexOf(q) >= 0; });
+    $('#tiles').innerHTML = list.map(function (p) {
+      var qn = inCart[p.key];
+      return '<button class="tile' + (qn ? ' on' : '') + '" type="button" data-prod="' + esc(p.key) + '">' +
+        (qn ? '<span class="badge num">' + qn + '</span>' : '') +
+        '<b>' + esc(p.product) + '</b><span class="num">' + (p.list ? money(p.list) : 'Chưa có giá') + ' / ' + esc(p.unit) + '</span></button>';
+    }).join('') + '<button class="tile add" type="button" data-act="np-open"><b>+ Sản phẩm khác</b><span>Chưa có trong danh sách</span></button>';
+  }
+
+  function lineLabel(it, i) {
+    var f = S.form;
+    return it.manual ? '<span class="tag">Giá tự nhập</span> <button class="link" type="button" data-reset="' + i + '">Tính lại</button>' : 'Thành tiền' + (f.disc ? ' (đã giảm ' + f.disc + '%)' : '');
+  }
+
+  function renderCart() {
+    var f = S.form;
+    $('#discChips').innerHTML = DISCOUNTS.map(function (d) {
+      return '<button class="chip' + (f.disc === d ? ' on' : '') + '" type="button" data-disc="' + d + '">' + (d ? 'Giảm ' + d + '%' : 'Không giảm') + '</button>';
+    }).join('');
+    $('#cartCount').textContent = f.items.length ? f.items.length + ' sản phẩm' : '';
+    if (!f.items.length) { $('#cart').innerHTML = '<div class="empty">Chưa có sản phẩm. Bấm vào ô sản phẩm ở bước 2 để thêm.</div>'; return; }
+    $('#cart').innerHTML = f.items.map(function (it, i) {
+      return '<div class="line">' +
+        '<div class="line-top"><b>' + esc(it.product) + '<small class="num">' + money(it.list) + ' / ' + esc(it.unit) + '</small></b>' +
+        '<div class="stepper"><button type="button" data-qty="-1" data-i="' + i + '" aria-label="Bớt 1">−</button><output class="num">' + it.qty + '</output><button type="button" data-qty="1" data-i="' + i + '" aria-label="Thêm 1">+</button></div></div>' +
+        '<div class="line-bot"><span class="lb">' + lineLabel(it, i) + '</span>' +
+        '<input class="input money-in num" data-line="' + i + '" inputmode="numeric" value="' + fmt(lineTotal(it)) + '" aria-label="Thành tiền ' + esc(it.product) + '"></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderPay() {
+    $$('#payBtns button').forEach(function (b) { b.classList.toggle('on', b.dataset.pay === S.form.pay); });
+    var t = today(), d = S.form.date;
+    $$('#dateChips .chip').forEach(function (b) { b.classList.toggle('on', addDays(t, Number(b.dataset.day)) === d); });
+    $('#orderDate').value = d;
+  }
+
+  function renderSummary() {
+    var f = S.form, total = 0, cost = 0;
+    f.items.forEach(function (it) { total += lineTotal(it); cost += it.unitCost * it.qty; });
+    $('#sumTotal').textContent = money(total);
+    var hint = !f.name.trim() ? 'Nhập tên khách ở bước 1' : !f.items.length ? 'Chọn sản phẩm ở bước 2' :
+      (f.pay === 'gift' ? 'Biếu tặng · giá nhập ' + money(cost) : 'Lãi ' + money(total - cost) + (total ? ' (' + Math.round((total - cost) / total * 100) + '%)' : ''));
+    $('#sumSub').textContent = hint;
+    $('#saveBtn').disabled = S.busy || !f.name.trim() || !f.items.length;
+  }
+
+  function renderNew() { renderCustomer(); renderProducts(); renderCart(); renderPay(); renderSummary(); }
+
+  function addProduct(key) {
+    var p = S.catalog.filter(function (x) { return x.key === key; })[0];
+    if (!p) return;
+    var it = S.form.items.filter(function (x) { return x.key === key; })[0];
+    if (it) it.qty++;
+    else S.form.items.push({ key: p.key, product: p.product, unit: p.unit, list: p.list, unitCost: p.unitCost, qty: 1, manual: false, total: 0 });
+    renderProducts(); renderCart(); renderSummary();
+  }
+
+  /* ---------- Render: Doanh thu ---------- */
+  function rangeDates() {
+    var t = today(), d = parse(t);
+    switch (S.range) {
+      case 'today': return [t, t];
+      case '7d': return [addDays(t, -6), t];
+      case '30d': return [addDays(t, -29), t];
+      case 'year': return [d.getFullYear() + '-01-01', t];
+      case 'lastmonth': {
+        var s = new Date(d.getFullYear(), d.getMonth() - 1, 1), e = new Date(d.getFullYear(), d.getMonth(), 0);
+        return [iso(s), iso(e)];
+      }
+      case 'custom': {
+        var a = S.from || addDays(t, -29), b = S.to || t;
+        return a <= b ? [a, b] : [b, a];
+      }
+      default: return [iso(new Date(d.getFullYear(), d.getMonth(), 1)), t];
+    }
+  }
+
+  function calc(from, to) {
+    var o = { rev: 0, profit: 0, cost: 0, gift: 0, debt: 0, debtN: 0, bank: 0, cash: 0, other: 0, orders: {}, prod: new Map(), cust: new Map(), rows: [] };
+    S.rows.forEach(function (r) {
+      if (r.date < from || r.date > to) return;
+      o.rows.push(r);
+      if (isGift(r)) { o.gift += r.cost; return; }
+      o.rev += r.total; o.profit += r.profit; o.cost += r.cost;
+      o.orders[r.date + '|' + norm(r.name)] = 1;
+      if (isDebt(r)) { o.debt += r.total; o.debtN++; }
+      else { var m = methodOf(r); o[m || 'other'] += r.total; }
+      var pk = r.product + ' · ' + r.unit, p = o.prod.get(pk) || { name: r.product, unit: r.unit, qty: 0, rev: 0 };
+      p.qty += r.qty; p.rev += r.total; o.prod.set(pk, p);
+      var ck = norm(r.name), c = o.cust.get(ck) || { name: r.name, rev: 0, n: {} };
+      c.rev += r.total; c.n[r.date] = 1; o.cust.set(ck, c);
+    });
+    o.count = Object.keys(o.orders).length;
+    return o;
+  }
+
+  function niceStep(x) { var p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+
+  function buckets(from, to) {
+    var days = daysBetween(from, to), out = [], map = new Map(), monthly = days > 62;
+    if (monthly) {
+      var d = parse(from); d.setDate(1);
+      while (iso(d) <= to) { var k = iso(d).slice(0, 7); var b = { key: k, label: 'T' + (d.getMonth() + 1), title: 'Tháng ' + (d.getMonth() + 1) + '/' + d.getFullYear(), rev: 0, profit: 0 }; out.push(b); map.set(k, b); d.setMonth(d.getMonth() + 1); }
+    } else {
+      for (var s = from; s <= to; s = addDays(s, 1)) { var b2 = { key: s, label: dm(s), title: WD[parse(s).getDay()] + ', ' + dmy(s), rev: 0, profit: 0 }; out.push(b2); map.set(s, b2); }
+    }
+    S.rows.forEach(function (r) {
+      if (r.date < from || r.date > to || isGift(r)) return;
+      var b = map.get(monthly ? r.date.slice(0, 7) : r.date);
+      if (b) { b.rev += r.total; b.profit += r.profit; }
+    });
+    return out;
+  }
+
+  function chartSVG(bs, width) {
+    var W = Math.max(280, width), H = 200, L = 44, R = 6, T = 10, B = 26;
+    var iw = W - L - R, ih = H - T - B, n = bs.length, bw = iw / n, gap = Math.min(8, bw * 0.28);
+    var maxV = Math.max.apply(null, bs.map(function (b) { return b.rev; }).concat([1]));
+    var step = niceStep(maxV / 4), max = step * 4;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Biểu đồ doanh thu và lợi nhuận">';
+    for (var i = 0; i <= 4; i++) {
+      var y = T + ih - ih * i / 4;
+      s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/>';
+      s += '<text class="axis" x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + (i ? short(step * i) : '0') + '</text>';
+    }
+    var every = Math.ceil(n / Math.max(1, Math.floor(iw / 46)));
+    bs.forEach(function (b, i) {
+      var x = L + i * bw + gap / 2, w = Math.max(1.5, bw - gap), h = ih * b.rev / max, hp = ih * Math.max(0, b.profit) / max, rx = Math.min(4, w / 3);
+      s += '<g class="bar' + (S.selBar === i ? ' sel' : '') + '" data-bar="' + i + '"><rect class="hit" x="' + (L + i * bw) + '" y="' + T + '" width="' + bw + '" height="' + ih + '"/>';
+      if (h > 0) s += '<rect class="rev" x="' + x + '" y="' + (T + ih - h) + '" width="' + w + '" height="' + h + '" rx="' + rx + '"/>';
+      if (hp > 0) s += '<rect class="pro" x="' + x + '" y="' + (T + ih - hp) + '" width="' + w + '" height="' + hp + '" rx="' + rx + '"/>';
+      s += '</g>';
+      if (i % every === 0) s += '<text class="axis" x="' + (L + i * bw + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + b.label + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  function deltaHTML(cur, prev, label) {
+    if (!prev && !cur) return '<span class="delta flat">Không đổi so với ' + label + '</span>';
+    if (!prev) return '<span class="delta up">▲ Mới so với ' + label + '</span>';
+    var p = Math.round((cur - prev) / prev * 100);
+    var cls = p > 0 ? 'up' : p < 0 ? 'down' : 'flat';
+    return '<span class="delta ' + cls + '">' + (p > 0 ? '▲ ' : p < 0 ? '▼ ' : '') + Math.abs(p) + '% so với ' + label + ' (' + money(prev) + ')</span>';
+  }
+
+  function renderStats() {
+    $$('#rangeChips .chip').forEach(function (b) { b.classList.toggle('on', b.dataset.range === S.range); });
+    $('#customRange').hidden = S.range !== 'custom';
+    var rg = rangeDates(), from = rg[0], to = rg[1];
+    if (S.range === 'custom') { $('#fromDate').value = from; $('#toDate').value = to; }
+    var len = daysBetween(from, to);
+    var cur = calc(from, to), prev = calc(addDays(from, -len), addDays(from, -1));
+    var margin = cur.rev ? Math.round(cur.profit / cur.rev * 100) : 0;
+    var prevLabel = len === 1 ? 'hôm trước' : len + ' ngày trước đó';
+    var html = '';
+    html += '<div class="card"><div class="range-info"><span>' + (from === to ? dayLabel(from) : dmy(from) + ' → ' + dmy(to)) + '</span><span>' + len + ' ngày</span></div>' +
+      '<div class="hero-kpi"><span class="label">Doanh thu</span><span class="v num">' + money(cur.rev) + '</span>' + deltaHTML(cur.rev, prev.rev, prevLabel) + '</div></div>';
+    html += '<div class="kpis">' +
+      kpi('Lợi nhuận', money(cur.profit), 'Biên lãi ' + margin + '%') +
+      kpi('Lượt mua', fmt(cur.count), cur.count ? 'TB ' + money(cur.rev / cur.count) + '/lượt' : 'Chưa có lượt mua') +
+      kpi('Còn nợ', money(cur.debt), cur.debtN ? cur.debtN + ' dòng chưa thu' : 'Đã thu đủ', cur.debt > 0) +
+      kpi('Biếu tặng', money(cur.gift), 'Tính theo giá nhập') +
+      '</div>';
+    if (!cur.rows.length) {
+      html += '<div class="empty">Chưa có đơn nào trong khoảng thời gian này.</div>';
+    } else {
+      if (len > 1) {
+        html += '<div class="card"><div class="step"><h2>' + (len > 62 ? 'Doanh thu theo tháng' : 'Doanh thu theo ngày') + '</h2></div>' +
+          '<div class="legend"><span><i style="background:var(--bar);opacity:.45"></i>Doanh thu</span><span><i style="background:var(--bar-2)"></i>Lợi nhuận</span><span>Bấm vào cột để xem số</span></div>' +
+          '<div class="chart" id="chart"></div><div id="barCap"></div></div>';
+      }
+      var prods = Array.from(cur.prod.values()).sort(function (a, b) { return b.rev - a.rev; }).slice(0, 6);
+      var custs = Array.from(cur.cust.values()).sort(function (a, b) { return b.rev - a.rev; }).slice(0, 6);
+      html += '<div class="card"><div class="step"><h2>Bán chạy nhất</h2></div><div class="rank">' + prods.map(function (p) {
+        return rankRow(p.name, p.qty + ' ' + p.unit, p.rev, prods[0].rev);
+      }).join('') + '</div></div>';
+      html += '<div class="card"><div class="step"><h2>Khách mua nhiều nhất</h2></div><div class="rank">' + custs.map(function (c) {
+        return rankRow(c.name, Object.keys(c.n).length + ' lần', c.rev, custs[0].rev);
+      }).join('') + '</div></div>';
+      html += '<div class="card"><div class="step"><h2>Tiền về đâu</h2></div><div class="split">' +
+        '<div><small>Chuyển khoản</small><b class="num">' + money(cur.bank) + '</b></div>' +
+        '<div><small>Tiền mặt</small><b class="num">' + money(cur.cash) + '</b></div>' +
+        (cur.other ? '<div><small>Đã trả, chưa ghi cách</small><b class="num">' + money(cur.other) + '</b></div>' : '') +
+        '<div><small>Chưa thu</small><b class="num" style="color:var(--warn-fg)">' + money(cur.debt) + '</b></div></div></div>';
+      if (len === 1) html += '<div class="card"><div class="step"><h2>Đơn trong ngày</h2></div><div class="list">' + groupOrders(cur.rows).map(orderCard).join('') + '</div></div>';
+    }
+    $('#statsBody').innerHTML = html;
+    if (len > 1 && cur.rows.length) drawChart(from, to);
+  }
+
+  function drawChart(from, to) {
+    var el = $('#chart'); if (!el) return;
+    var bs = buckets(from, to);
+    if (S.selBar != null && S.selBar >= bs.length) S.selBar = null;
+    el.innerHTML = chartSVG(bs, el.clientWidth || 600);
+    var b = S.selBar != null ? bs[S.selBar] : null;
+    $('#barCap').innerHTML = b ? '<div class="bar-caption num"><b>' + b.title + '</b> · Doanh thu ' + money(b.rev) + ' · Lãi ' + money(b.profit) + '</div>' : '';
+  }
+
+  function kpi(k, v, s, warn) { return '<div class="kpi' + (warn ? ' warn' : '') + '"><span class="k">' + k + '</span><span class="v num">' + v + '</span><span class="s">' + s + '</span></div>'; }
+  function rankRow(name, sub, v, max) {
+    return '<div class="rank-row"><div class="t"><span>' + esc(name) + ' <small>· ' + esc(sub) + '</small></span><b class="num">' + money(v) + '</b></div>' +
+      '<div class="meter"><i style="width:' + Math.max(2, v / (max || 1) * 100) + '%"></i></div></div>';
+  }
+
+  /* ---------- Render: Đơn hàng ---------- */
+  function payPill(g) {
+    if (g.gift) return '<span class="pill gift">Biếu tặng</span>';
+    if (g.debt) return '<span class="pill debt">Chưa trả</span>';
+    return '<span class="pill paid">' + (g.method === 'cash' ? 'Tiền mặt' : g.method === 'bank' ? 'Chuyển khoản' : 'Đã trả') + '</span>';
+  }
+  function orderCard(g) {
+    var names = g.items.map(function (r) { return r.product + (r.qty > 1 ? ' ×' + r.qty : ''); }).join(', ');
+    return '<button class="order" type="button" data-order="' + esc(g.key) + '"><div class="o1"><b>' + esc(g.name) + '</b><strong class="num">' + money(g.total) + '</strong></div>' +
+      '<div class="o2"><span>' + esc(names) + '</span>' + payPill(g) + '</div></button>';
+  }
+
+  function renderOrders() {
+    $$('#orderFilter .chip').forEach(function (b) { b.classList.toggle('on', b.dataset.of === S.of); });
+    var q = norm(S.oq);
+    var gs = groupOrders(S.rows).filter(function (g) {
+      if (S.of === 'debt' && !g.debt) return false;
+      if (S.of === 'gift' && !g.gift) return false;
+      if (q && norm(g.name).indexOf(q) < 0 && !g.items.some(function (r) { return norm(r.product).indexOf(q) >= 0; })) return false;
+      return true;
+    });
+    if (!gs.length) { $('#orderList').innerHTML = '<div class="empty">' + (S.rows.length ? 'Không tìm thấy đơn nào.' : 'Chưa có đơn nào. Vào tab "Đơn mới" để nhập đơn đầu tiên.') + '</div>'; return; }
+    var html = '', lastDate = '', shown = gs.slice(0, S.olimit);
+    var dayTotals = {};
+    gs.forEach(function (g) { if (!g.gift) dayTotals[g.date] = (dayTotals[g.date] || 0) + g.total; });
+    if (S.of === 'debt') {
+      var sum = gs.reduce(function (s, g) { return s + g.items.filter(isDebt).reduce(function (a, r) { return a + r.total; }, 0); }, 0);
+      html += '<div class="kpi warn"><span class="k">Tổng tiền khách còn nợ</span><span class="v num">' + money(sum) + '</span><span class="s">' + gs.length + ' đơn chưa thu</span></div>';
+    }
+    shown.forEach(function (g) {
+      if (g.date !== lastDate) { html += '<div class="day-head"><span>' + dayLabel(g.date) + '</span><span class="num">' + money(dayTotals[g.date] || 0) + '</span></div>'; lastDate = g.date; }
+      html += orderCard(g);
+    });
+    if (gs.length > shown.length) html += '<button class="btn ghost block" type="button" data-act="more">Xem thêm ' + Math.min(40, gs.length - shown.length) + ' đơn</button>';
+    $('#orderList').innerHTML = html;
+  }
+
+  /* ---------- Order detail sheet ---------- */
+  function openDetail(key) {
+    S.detail = key; S.confirmDel = false;
+    renderDetail();
+    $('#sheetBg').hidden = false;
+  }
+  function closeDetail() { S.detail = null; $('#sheetBg').hidden = true; }
+  function renderDetail() {
+    var g = groupOrders(S.rows).filter(function (x) { return x.key === S.detail; })[0];
+    if (!g) { closeDetail(); return; }
+    var r0 = g.first, note = g.items.map(function (r) { return r.note; }).filter(Boolean).join(' · ');
+    var extra = g.items.map(function (r) { return [r.forWhom, r.health].filter(Boolean).join(' · '); }).filter(Boolean).join(' · ');
+    var h = '<div class="grab"></div><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h3>' + esc(g.name) + '</h3><span class="label">' + dayLabel(g.date) + '</span></div>' + payPill(g) + '</div>';
+    h += '<dl class="kv">' + (r0.relation ? '<dt>Quan hệ</dt><dd>' + esc(r0.relation) + '</dd>' : '') + (r0.phone ? '<dt>SĐT</dt><dd class="num">' + esc(r0.phone) + '</dd>' : '') +
+      (r0.address ? '<dt>Địa chỉ</dt><dd>' + esc(r0.address) + '</dd>' : '') + (note ? '<dt>Ghi chú</dt><dd>' + esc(note) + '</dd>' : '') + (extra ? '<dt>Chăm sóc</dt><dd>' + esc(extra) + '</dd>' : '') + '</dl>';
+    h += '<table class="items"><tbody>' + g.items.map(function (r) {
+      return '<tr><td>' + esc(r.product) + '<br><small class="num">' + r.qty + ' ' + esc(r.unit) + ' × ' + money(r.list) + '</small></td><td class="num">' + money(r.total) + '</td></tr>';
+    }).join('') + '<tr><td><b>Tổng</b><br><small class="num">Giá nhập ' + money(g.cost) + '</small></td><td class="num"><b>' + money(g.total) + '</b><br><small>Lãi ' + money(g.profit) + '</small></td></tr></tbody></table>';
+    h += '<div class="actions">';
+    if (g.debt) h += '<div class="row2"><button class="btn ok" type="button" data-act="paid-bank">Đã thu · Chuyển khoản</button><button class="btn ok" type="button" data-act="paid-cash">Đã thu · Tiền mặt</button></div>';
+    if (S.confirmDel) h += '<div class="confirm">Xoá đơn này khỏi sổ? Thao tác này xoá ' + g.items.length + ' dòng trong Google Sheet.<div class="row2"><button class="btn ghost" type="button" data-act="del-no">Không xoá</button><button class="btn danger" type="button" data-act="del-yes">Xoá đơn</button></div></div>';
+    else h += '<button class="btn ghost block" type="button" data-act="del-ask" style="color:var(--danger)">Xoá đơn nhập nhầm</button>';
+    h += '<button class="btn ghost block" type="button" data-act="close">Đóng</button></div>';
+    $('#sheet').innerHTML = h;
+  }
+  function refsOf(key) {
+    var g = groupOrders(S.rows).filter(function (x) { return x.key === key; })[0];
+    return g ? g.items.map(function (r) { return { r: r.r, name: r.name, product: r.product, total: r.total }; }) : [];
+  }
+
+  /* ---------- Shell ---------- */
+  function setTab(t) {
+    S.tab = t;
+    $$('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
+    $('#view-new').hidden = t !== 'new';
+    $('#view-stats').hidden = t !== 'stats';
+    $('#view-orders').hidden = t !== 'orders';
+    $('#saveBar').hidden = t !== 'new';
+    if (t === 'stats') renderStats();
+    if (t === 'orders') renderOrders();
+    window.scrollTo(0, 0);
+  }
+  function renderAll() { renderNew(); if (S.tab === 'stats') renderStats(); if (S.tab === 'orders') renderOrders(); if (S.detail) renderDetail(); }
+
+  var toastTimer;
+  function toast(msg) {
+    var el = $('#toast'); el.textContent = msg; el.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
+  }
+  function setSync(state, text) {
+    $('#syncDot').className = 'dot ' + state;
+    $('#syncText').textContent = text;
+    $('#refreshBtn').classList.toggle('spin', state === '');
+  }
+  function setBusy(b) { S.busy = b; renderSummary(); }
+
+  function load() {
+    setSync('', 'Đang tải…');
+    return api('getData').then(function (res) {
+      applyData(res);
+      setSync(LIVE ? 'ok' : 'demo', LIVE ? 'Đã kết nối · ' + S.rows.length + ' dòng' : 'Bản dùng thử');
+    }).catch(handleErr);
+  }
+  function handleErr(e) {
+    var m = errMsg(e);
+    if (m.indexOf('PIN_SAI') >= 0) { store.del('ansam_pin'); S.pin = ''; showPin(); setSync('err', 'Cần nhập mã'); return; }
+    setSync('err', 'Lỗi kết nối'); toast(m);
+  }
+
+  /* ---------- PIN ---------- */
+  var pinBuf = '';
+  function showPin(err) {
+    pinBuf = '';
+    $('#pinBg').hidden = false;
+    $('#pinErr').textContent = err || '';
+    $('#pinPad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map(function (k) {
+      return '<button type="button" data-pin="' + k + '" aria-label="' + (k === 'del' ? 'Xoá' : k === 'ok' ? 'Mở' : k) + '">' + (k === 'del' ? '⌫' : k === 'ok' ? '✓' : k) + '</button>';
+    }).join('');
+    renderPinDots();
+  }
+  function renderPinDots() {
+    var n = Math.max(4, pinBuf.length);
+    $('#pinDots').innerHTML = Array.from({ length: n }, function (_, i) { return '<i class="' + (i < pinBuf.length ? 'f' : '') + '"></i>'; }).join('');
+  }
+  function submitPin() {
+    if (!pinBuf) return;
+    S.pin = pinBuf;
+    api('getData').then(function (res) {
+      store.set('ansam_pin', S.pin);
+      $('#pinBg').hidden = true;
+      applyData(res);
+      setSync('ok', 'Đã kết nối · ' + S.rows.length + ' dòng');
+    }).catch(function (e) {
+      if (errMsg(e).indexOf('PIN_SAI') >= 0) showPin('Sai mã, thử lại nhé');
+      else { $('#pinBg').hidden = true; handleErr(e); }
+    });
+  }
+
+  /* ---------- Save ---------- */
+  function save() {
+    var f = S.form;
+    if (!f.name.trim()) { toast('Nhập tên khách trước nhé'); $('#custName').focus(); return; }
+    if (!f.items.length) { toast('Chọn ít nhất 1 sản phẩm'); return; }
+    var relOther = $('#custRelOther').value.trim();
+    var payload = {
+      date: f.date, pay: f.pay, note: f.note.trim(), forWhom: f.forWhom.trim(), health: f.health.trim(), purpose: f.purpose.trim(),
+      customer: { name: f.name.trim(), relation: relOther || f.relation, phone: f.phone.trim(), address: f.address.trim() },
+      items: f.items.map(function (it) { return { product: it.product, unit: it.unit, list: it.list, qty: it.qty, total: lineTotal(it), unitCost: it.unitCost }; })
+    };
+    var total = payload.items.reduce(function (s, it) { return s + it.total; }, 0);
+    setBusy(true);
+    $('#saveBtn').lastChild.textContent = ' Đang lưu…';
+    api('addOrder', payload).then(function (res) {
+      applyData(res);
+      $('#doneTitle').textContent = 'Đã lưu đơn cho ' + payload.customer.name;
+      $('#doneSub').textContent = money(total) + ' · ' + payload.items.length + ' sản phẩm · ' + dayLabel(payload.date);
+      $('#doneBg').hidden = false;
+      resetForm();
+      if (LIVE) setSync('ok', 'Đã kết nối · ' + S.rows.length + ' dòng');
+    }).catch(handleErr).then(function () {
+      setBusy(false);
+      $('#saveBtn').lastChild.textContent = ' Lưu đơn';
+    });
+  }
+  function resetForm() {
+    S.form = newForm(); S.prodQuery = '';
+    ['custName', 'custPhone', 'custAddr', 'custRelOther', 'orderNote', 'forWhom', 'health', 'purpose', 'prodSearch'].forEach(function (id) { $('#' + id).value = ''; });
+    $('#custMore').open = false; $('#newProd').hidden = true;
+    renderNew();
+  }
+
+  /* ---------- Events ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button, [data-bar]');
+    if (!t) return;
+    var d = t.dataset, f = S.form;
+    if (d.tab) return setTab(d.tab);
+    if (d.cust) return pickCustomer(d.cust);
+    if (d.rel) { f.relation = f.relation === d.rel ? '' : d.rel; $('#custRelOther').value = ''; return renderCustomer(); }
+    if (d.prod) return addProduct(d.prod);
+    if (d.qty) {
+      var it = f.items[+d.i]; it.qty += +d.qty;
+      if (it.manual && it.qty > 0) it.total = Math.round(it.total / (it.qty - +d.qty) * it.qty);
+      if (it.qty <= 0) f.items.splice(+d.i, 1);
+      renderProducts(); renderCart(); return renderSummary();
+    }
+    if (d.reset) { f.items[+d.reset].manual = false; renderCart(); return renderSummary(); }
+    if (d.disc) { f.disc = +d.disc; renderCart(); return renderSummary(); }
+    if (d.pay) { f.pay = d.pay; renderPay(); return renderSummary(); }
+    if (d.day) { f.date = addDays(today(), +d.day); return renderPay(); }
+    if (d.range) { S.range = d.range; S.selBar = null; return renderStats(); }
+    if (d.bar != null && t.matches('[data-bar]')) { S.selBar = S.selBar === +d.bar ? null : +d.bar; var rg = rangeDates(); return drawChart(rg[0], rg[1]); }
+    if (d.of) { S.of = d.of; S.olimit = 40; return renderOrders(); }
+    if (d.order) return openDetail(d.order);
+    if (d.unit) { S.npUnit = d.unit; return renderNpUnits(); }
+    if (d.pin) {
+      if (d.pin === 'del') pinBuf = pinBuf.slice(0, -1);
+      else if (d.pin === 'ok') return submitPin();
+      else if (pinBuf.length < 8) pinBuf += d.pin;
+      return renderPinDots();
+    }
+    switch (d.act) {
+      case 'np-open': $('#newProd').hidden = false; renderNpUnits(); $('#npName').focus(); return;
+      case 'np-cancel': $('#newProd').hidden = true; return;
+      case 'np-add': return addNewProduct();
+      case 'done-new': $('#doneBg').hidden = true; setTab('new'); $('#custName').focus(); return;
+      case 'done-stats': $('#doneBg').hidden = true; S.range = 'today'; return setTab('stats');
+      case 'more': S.olimit += 40; return renderOrders();
+      case 'close': return closeDetail();
+      case 'del-ask': S.confirmDel = true; return renderDetail();
+      case 'del-no': S.confirmDel = false; return renderDetail();
+      case 'del-yes': return mutate('deleteOrder', [refsOf(S.detail)], 'Đã xoá đơn', true);
+      case 'paid-bank': return mutate('setPaid', [refsOf(S.detail), 'bank'], 'Đã ghi nhận thu tiền');
+      case 'paid-cash': return mutate('setPaid', [refsOf(S.detail), 'cash'], 'Đã ghi nhận thu tiền');
+    }
+  });
+
+  function mutate(fn, args, okMsg, close) {
+    $$('#sheet .btn').forEach(function (b) { b.disabled = true; });
+    api.apply(null, [fn].concat(args)).then(function (res) {
+      if (close) closeDetail();
+      applyData(res); toast(okMsg);
+    }).catch(function (e) { handleErr(e); renderDetail(); });
+  }
+
+  function renderNpUnits() {
+    $('#npUnits').innerHTML = UNITS.map(function (u) { return '<button class="chip' + (S.npUnit === u ? ' on' : '') + '" type="button" data-unit="' + u + '">' + u + '</button>'; }).join('');
+  }
+  function addNewProduct() {
+    var name = $('#npName').value.trim(), list = parseMoney($('#npList').value), cost = parseMoney($('#npCost').value);
+    if (!name) { toast('Nhập tên sản phẩm'); return; }
+    if (!list) { toast('Nhập giá niêm yết'); return; }
+    var key = norm(name) + '|' + norm(S.npUnit);
+    if (!S.catalog.some(function (p) { return p.key === key; })) {
+      var p = { key: key, product: name, unit: S.npUnit, list: list, unitCost: cost, count: 0 };
+      S.extraProducts.push(p); S.catalog.push(p);
+    }
+    $('#npName').value = ''; $('#npList').value = ''; $('#npCost').value = ''; $('#newProd').hidden = true;
+    addProduct(key);
+    toast('Đã thêm ' + name);
+  }
+
+  document.addEventListener('input', function (e) {
+    var t = e.target, f = S.form;
+    if (t.hasAttribute('data-money') || t.hasAttribute('data-line')) {
+      var v = parseMoney(t.value); t.value = v ? fmt(v) : '';
+    }
+    switch (t.id) {
+      case 'custName': f.name = t.value; renderCustomer(); return renderSummary();
+      case 'custPhone': f.phone = t.value; return;
+      case 'custAddr': f.address = t.value; return;
+      case 'custRelOther': if (t.value.trim()) { f.relation = ''; renderCustomer(); } return;
+      case 'orderNote': f.note = t.value; return;
+      case 'forWhom': f.forWhom = t.value; return;
+      case 'health': f.health = t.value; return;
+      case 'purpose': f.purpose = t.value; return;
+      case 'prodSearch': S.prodQuery = t.value; return renderProducts();
+      case 'orderSearch': S.oq = t.value; S.olimit = 40; return renderOrders();
+    }
+    if (t.hasAttribute('data-line')) {
+      var it = f.items[+t.dataset.line];
+      it.total = parseMoney(t.value); it.manual = it.total !== lineAuto(it);
+      renderSummary();
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.hasAttribute('data-line')) {
+      var i = +t.dataset.line, lb = t.closest('.line').querySelector('.lb');
+      if (lb && S.form.items[i]) lb.innerHTML = lineLabel(S.form.items[i], i);
+      return;
+    }
+    if (t.id === 'orderDate' && t.value) { S.form.date = t.value; return renderPay(); }
+    if (t.id === 'fromDate' || t.id === 'toDate') { S.from = $('#fromDate').value; S.to = $('#toDate').value; S.selBar = null; return renderStats(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('#sheetBg').hidden) closeDetail();
+    if (!$('#pinBg').hidden) {
+      if (/^\d$/.test(e.key) && pinBuf.length < 8) { pinBuf += e.key; renderPinDots(); }
+      else if (e.key === 'Backspace') { pinBuf = pinBuf.slice(0, -1); renderPinDots(); }
+      else if (e.key === 'Enter') submitPin();
+    }
+  });
+  $('#sheetBg').addEventListener('click', function (e) { if (e.target === this) closeDetail(); });
+  $('#saveBtn').addEventListener('click', save);
+  $('#refreshBtn').addEventListener('click', load);
+  var resizeT;
+  window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(function () { if (S.tab === 'stats') renderStats(); }, 150); });
+
+  /* ---------- Start ---------- */
+  $('#demoNote').hidden = !!LIVE;
+  renderNew();
+  load();
+})();
+</script>
